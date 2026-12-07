@@ -10739,7 +10739,8 @@ const KINDS={
  incident:{t:'Incident',long:'Incident Report',d:'Something with a customer or member of the public, a dog, an injury, damage to property, or theft.',c:'inc'},
  vehicle:{t:'Vehicle accident',long:'Vehicle Accident Report',d:'A crash or bump, damage to the van or another vehicle, or someone hit.',c:'veh'},
  hazard:{t:'Safety hazard',long:'Safety Hazard Report',d:'Something unsafe at the depot, on the road or at a delivery address, before anyone gets hurt.',c:'haz'}};
-const INC_TYPES=['Customer abuse or threats','Physical assault','Dog attack or dog rushed me','I was injured','Someone else was injured','Damage to customer property','Theft or suspicious activity','Dispute about a delivery','Near miss','Something else'];
+const INC_TYPES=['Customer abuse or threats','Physical assault','Dog attack or dog rushed me','I was injured','Someone else was injured','Damage to customer property','Theft or suspicious activity','Dispute about a delivery','Heat exhaustion or illness','Near miss','Something else'];
+const MGR_TOLD=['Supervisor','Manager','Principal contractor','Australia Post facility','Emergency contact or family','Ambulance','Police'];
 const VEH_TYPES=['I hit another vehicle','Another vehicle hit me','Hit while parked','Hit an object or property','While reversing','Pedestrian or cyclist involved','Damage found on the van','Something else'];
 const HAZ_TYPES=['Slip or trip','Heavy or awkward parcel','Vehicles or forklifts moving','Broken equipment (trolley, cage, roller door)','Poor lighting','Dog at an address','Aggressive person at an address','Leaking or damaged parcel','Heat or weather','Electrical','Road or access problem','Something else'];
 const HAZ_WHERE=['Depot','Delivery address','Road or route','Parcel locker','Somewhere else'];
@@ -10761,7 +10762,7 @@ let tab='all',kf='all',q='',open=null,imgs={},arm=false,edit=null,filing=false;
 function blank(k){return{kind:k,date:isoD(new Date()),time:nowT(),whereType:'',where:'',type:'',desc:'',action:'',witness:'',told:[],
   hurt:null,who:'',inj:'',part:'',treat:'',police:null,policeRef:'',
   other:{name:'',phone:'',address:'',licence:'',rego:'',make:'',insurer:'',owner:''},rego:(me&&me.rego)||'',odo:'',drivable:null,towed:null,cond:[],ourDamage:'',theirDamage:'',
-  person:{name:'',phone:'',address:''},risk:'',still:'',fix:''}}
+  person:{name:'',phone:'',address:''},risk:'',still:'',fix:'',weather:'',workload:'',outcome:'',follow:''}}
 
 /* ---------- small form helpers ---------- */
 const chips=(name,list,val,multi)=>`<div class="chips" role="group">${list.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;const on=multi?(val||[]).includes(v):val===v;return `<button type="button" class="chip ${on?'on':''}" data-rp="${multi?'mchip':'chip'}" data-k="${name}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`}).join('')}</div>`;
@@ -10803,7 +10804,7 @@ function formHTML(){
   h+=Q(N(),kind==='hazard'?'What is the hazard?':'What happened?',chips('type',kind==='incident'?INC_TYPES:kind==='vehicle'?VEH_TYPES:HAZ_TYPES,f.type),true);
   h+=Q(N(),'Where?',inp('where','Address or place',f.where,kind==='hazard'?'e.g. Dock 3, or 8 Hill St Ashmore':'e.g. 12 Smith St Southport'),true);
   if(kind!=='hazard'){
-    h+=Q(N(),'Was anyone hurt?',yn('hurt',f.hurt)+(f.hurt?`<div class="sub"><span class="lb">Who?</span>${chips('who',WHO_HURT,f.who)}<span class="lb">Treatment</span>${chips('treat',TREAT,f.treat)}
+    h+=Q(N(),'Was anyone hurt?',yn('hurt',f.hurt)+(f.hurt?`<div class="sub"><span class="lb">Who?</span>${chips('who',mode==='mgr'?WHO_HURT.map(x=>[x,x==='Me'?'The driver':x]):WHO_HURT,f.who)}<span class="lb">Treatment</span>${chips('treat',TREAT,f.treat)}
       ${['Doctor or medical centre','Hospital or ambulance'].includes(f.treat)?'<p class="warnbox">Call the manager now. Serious injuries must be reported to WorkSafe Queensland straight away.</p>':''}</div>`:''),true)}
   if(kind==='vehicle'){
     h+=Q(N(),'Your van',`<span class="lb">Can it still be driven?</span>${yn('drivable',f.drivable)}<span class="lb">Was any vehicle towed?</span>${yn('towed',f.towed)}
@@ -10814,7 +10815,15 @@ function formHTML(){
   h+=Q(N(),'Photos',`<div class="phs">${photos.map((p,i)=>`<div class="ph"><img src="${p}" alt="Photo ${i+1}"><button type="button" class="x" data-rp="rmph" data-v="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('')}
     ${photos.length<MAXPH?`<label class="addph"><input type="file" accept="image/*" multiple id="rp_file" hidden><span><span class="ix ix-add" aria-hidden="true"></span>Photo</span></label>`:''}</div>`);
   const other=f.type==='Something else';
-  h+=Q(N(),other?'Tell us what happened':'Anything else? (optional)',area('desc',other?'A few words':'Only if it helps',f.desc,'',2),other);
+  if(mode==='mgr'){
+    h+=Q(N(),'Conditions',inp('weather','Weather and anything else that played a part',f.weather,'e.g. 31 degrees, 83% humidity'));
+    h+=Q(N(),'Workload',area('workload','Parcels, loads and any extra work',f.workload,'',2));
+    h+=Q(N(),'Description of incident',area('desc','What happened, in order',f.desc,'',4),other);
+    h+=Q(N(),'Who was told',chips('told',MGR_TOLD,f.told,true));
+    h+=Q(N(),'Actions taken',area('action','One action per line',f.action,'',6));
+    h+=Q(N(),'Outcome',area('outcome','How it ended, parcels left, run finished or not',f.outcome,'',2));
+    h+=Q(N(),'Follow up',area('follow','Time off, check ins, when they can return',f.follow,'',2));
+  }else h+=Q(N(),other?'Tell us what happened':'Anything else? (optional)',area('desc',other?'A few words':'Only if it helps',f.desc,'',2),other);
   h+=`<details class="when" ontoggle="this.dataset.o=this.open"${(f.date!==isoD(new Date()))?' open':''}><summary>Happened earlier? Change the date or time</summary><div class="row2">${inp('date','Date',f.date,'','date',`max="${isoD(new Date())}"`)}${inp('time','Time',f.time,'','time')}</div></details>`;
   const miss=missing();
   h+=`${msg?`<p class="msg ${msg.err?'err':''}" role="status">${esc(msg.t)}</p>`:''}
@@ -10839,6 +10848,7 @@ function clean(){const F=f,o={date:F.date,time:F.time,type:F.type,where:F.where,
   if(kind!=='hazard'){o.hurt=F.hurt;if(F.hurt){o.who=F.who;o.treat=F.treat}}
   if(kind==='vehicle'){o.rego=F.rego;o.drivable=F.drivable;o.towed=F.towed;if(F.towed&&F.policeRef){o.police=true;o.policeRef=F.policeRef}o.other={name:F.other.name,phone:F.other.phone,rego:F.other.rego}}
   if(kind==='hazard')o.risk=F.risk;
+  if(mode==='mgr'){const t=x=>String(x||'').trim();if(t(F.weather))o.weather=t(F.weather);if(t(F.workload))o.workload=t(F.workload);if(t(F.action))o.action=t(F.action);if(t(F.outcome))o.outcome=t(F.outcome);if(t(F.follow))o.follow=t(F.follow);if((F.told||[]).length)o.told=F.told.slice()}
   return o}
 async function send(){
   if(busy||!db||(!me&&mode!=='mgr')||missing().length)return;busy=true;msg=null;render();
@@ -10887,12 +10897,12 @@ function mgrListHTML(){
 const row=(l,v)=>v===undefined||v===null||v===''||(Array.isArray(v)&&!v.length)?'':`<div><dt>${esc(l)}</dt><dd>${esc(Array.isArray(v)?v.join(', '):v===true?'Yes':v===false?'No':v)}</dd></div>`;
 function factsOf(r){const F=r.f||{},p=person(r);const R=[[r.by?'Driver':'Reported by',p.name+(p.no?' ('+p.no+')':'')],...(r.by&&r.by.name?[['Entered by',r.by.name]]:[]),['Date',niceD(F.date)+(F.time?' at '+niceT(F.time):'')],['What happened',F.type],['Where',[F.whereType,F.where].filter(Boolean).join(': ')]];
   if(r.kind==='vehicle')R.push(['Our van',[F.rego,tc(p.van)].filter(Boolean).join(' ')],['Odometer',F.odo?F.odo+' km':''],['Van drivable',F.drivable],['Vehicle towed',F.towed],['Road and weather',F.cond]);
-  if(r.kind!=='hazard'){R.push(['Anyone hurt',F.hurt]);if(F.hurt)R.push(['Who was hurt',F.who],['Injury',[F.inj,F.part].filter(Boolean).join(', ')],['Treatment',F.treat]);R.push(['Police',F.police===true?'Yes'+(F.policeRef?', event '+F.policeRef:''):F.police===false?'No':''])}
+  if(r.kind!=='hazard'){R.push(['Anyone hurt',F.hurt]);if(F.hurt)R.push(['Who was hurt',r.by&&F.who==='Me'?'The driver':F.who],['Injury',[F.inj,F.part].filter(Boolean).join(', ')],['Treatment',F.treat]);R.push(['Police',F.police===true?'Yes'+(F.policeRef?', event '+F.policeRef:''):F.police===false?'No':''])}
   if(r.kind==='hazard')R.push(['How serious',(RISK.find(x=>x[0]===F.risk)||['',''])[1]],['Still there',F.still]);
   R.push(['Who they told',F.told]);return R}
 function otherOf(r){const F=r.f||{};if(r.kind==='vehicle'){const o=F.other||{};return [['Driver',o.name],['Phone',o.phone],['Address',o.address],['Licence',o.licence],['Rego',o.rego],['Make and model',o.make],['Insurer',o.insurer],['Owner',o.owner]].filter(x=>x[1])}
   if(r.kind==='incident'){const o=F.person||{};return [['Name',o.name],['Phone',o.phone],['Address',o.address]].filter(x=>x[1])}return []}
-function textsOf(r){const F=r.f||{};return [[r.kind==='hazard'?'The hazard':'What happened',F.desc],['Damage to our van',F.ourDamage],['Damage to other vehicle or property',F.theirDamage],['What they did after',F.action],['Idea to fix it',F.fix],['Witnesses',F.witness]].filter(x=>x[1])}
+function textsOf(r){const F=r.f||{};return [['Conditions',F.weather],['Workload',F.workload],[r.kind==='hazard'?'The hazard':r.by?'Description of incident':'What happened',F.desc],['Damage to our van',F.ourDamage],['Damage to other vehicle or property',F.theirDamage],[r.by?'Actions taken':'What they did after',F.action],['Outcome',F.outcome],['Follow up',F.follow],['Idea to fix it',F.fix],['Witnesses',F.witness]].filter(x=>x[1])}
 function detailHTML(r){
   const p=person(r),F=r.f||{},K=KINDS[r.kind];const E=edit||{status:r.status,notes:r.notes||'',fixAct:r.fixAct||'',ws:r.ws||'',wsRef:r.wsRef||''};edit=E;
   const oth=otherOf(r);
@@ -10951,8 +10961,9 @@ async function makePdf(r,pics,btn,forMgr){
   const signH=forMgr?30:12;const mgrH=forMgr?14+mgrNotes.length*4:0;
   const texts=textsOf(r);const avail=285-signH-phH-mgrH-y-mgrNotes.reduce((a,[,v])=>a+Math.min(4,doc.splitTextToSize(String(v),CW).length)*3.8+5,0);
   const lineBudget=Math.max(texts.length*2,Math.floor((avail-texts.length*8)/3.9));
-  let left=lineBudget;
-  texts.forEach(([l,v],i)=>{sec(l);doc.setTextColor(...INK);doc.setFont('helvetica','normal');doc.setFontSize(9);let L=doc.splitTextToSize(String(v),CW);const share=Math.max(2,Math.floor(left/(texts.length-i)));if(L.length>share){L=L.slice(0,share);L[share-1]+=' …'}left-=L.length;doc.text(L,M,y+1.5);y+=L.length*3.9+4.5});
+  doc.setFont('helvetica','normal');doc.setFontSize(9);const TL=texts.map(([,v])=>doc.splitTextToSize(String(v),CW));const cap=TL.map(L=>L.length);
+  {let left=lineBudget;const ord=cap.map((n,i)=>i).sort((a,b)=>cap[a]-cap[b]);ord.forEach((i,j)=>{const share=Math.max(2,Math.floor(left/(ord.length-j)));if(cap[i]>share)cap[i]=share;left-=cap[i]})}
+  texts.forEach(([l],i)=>{sec(l);doc.setTextColor(...INK);doc.setFont('helvetica','normal');doc.setFontSize(9);let L=TL[i];const share=cap[i];if(L.length>share){L=L.slice(0,share);L[share-1]+=' …'}doc.text(L,M,y+1.5);y+=L.length*3.9+4.5});
   /* photos */
   if(pics2.length){sec('Photos ('+pics2.length+')');y+=1;const pw=(CW-8)/3,ph=29;pics2.forEach((d,i)=>{const x=M+(i%3)*(pw+4),yy=y+Math.floor(i/3)*(ph+2);doc.setFillColor(...SOFT);doc.rect(x,yy,pw,ph,'F');try{const pr=doc.getImageProperties(d);const sc=Math.min(pw/pr.width,ph/pr.height);const w=pr.width*sc,h=pr.height*sc;doc.addImage(d,'JPEG',x+(pw-w)/2,yy+(ph-h)/2,w,h)}catch(e){}});y+=(pics2.length>3?2:1)*(ph+2)+4}
   /* manager follow up */
@@ -10975,9 +10986,9 @@ async function makePdf(r,pics,btn,forMgr){
 function mgrName(){const s=me&&staff[me.staff];const role=s&&s.role?tc(String(s.role).replace(/^PRINCIPLE$/,'Principal')):'';return{name:tc(me&&me.name||'')||'Contract Manager',role:role||'Contract Manager'}}
 async function exportXls(){
   if(typeof XLSX==='undefined')await window.loadXLSX();if(typeof XLSX==='undefined'){msg={err:true,t:'The spreadsheet tool did not load. Reload the page.'};render();return}
-  const H=['Date','Time','Report','What happened','Reported by','Driver no.','Where','Anyone hurt','Who hurt','Injury','Treatment','Police','Vehicle towed','Risk','Still there','Description','Action taken','Status','WorkSafe','Manager notes','Fix'];
-  const aoa=[H];for(const r of list().slice().reverse()){const F=r.f||{},p=person(r);aoa.push([F.date,F.time,KINDS[r.kind].t,F.type,p.name,p.no,[F.whereType,F.where].filter(Boolean).join(': '),F.hurt==null?'':F.hurt?'Yes':'No',F.who||'',[F.inj,F.part].filter(Boolean).join(', '),F.treat||'',F.police==null?'':F.police?'Yes'+(F.policeRef?' '+F.policeRef:''):'No',F.towed==null?'':F.towed?'Yes':'No',(RISK.find(x=>x[0]===F.risk)||['',''])[1],F.still||'',F.desc||'',F.action||'',STAT[r.status]||'',r.ws==='yes'?'Notified '+(r.wsRef||''):'',r.notes||'',r.fixAct||''])}
-  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[11,7,15,26,20,8,30,8,14,18,18,14,8,18,12,50,30,12,16,30,30].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Reports');
+  const H=['Date','Time','Report','What happened','Reported by','Driver no.','Where','Anyone hurt','Who hurt','Injury','Treatment','Police','Vehicle towed','Risk','Still there','Conditions','Workload','Description','Action taken','Outcome','Follow up','Status','WorkSafe','Manager notes','Fix'];
+  const aoa=[H];for(const r of list().slice().reverse()){const F=r.f||{},p=person(r);aoa.push([F.date,F.time,KINDS[r.kind].t,F.type,p.name,p.no,[F.whereType,F.where].filter(Boolean).join(': '),F.hurt==null?'':F.hurt?'Yes':'No',F.who||'',[F.inj,F.part].filter(Boolean).join(', '),F.treat||'',F.police==null?'':F.police?'Yes'+(F.policeRef?' '+F.policeRef:''):'No',F.towed==null?'':F.towed?'Yes':'No',(RISK.find(x=>x[0]===F.risk)||['',''])[1],F.still||'',F.weather||'',F.workload||'',F.desc||'',F.action||'',F.outcome||'',F.follow||'',STAT[r.status]||'',r.ws==='yes'?'Notified '+(r.wsRef||''):'',r.notes||'',r.fixAct||''])}
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[11,7,15,26,20,8,30,8,14,18,18,14,8,18,12,24,30,50,40,30,30,12,16,30,30].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Reports');
   const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});const dl=window.__UVDL||((window.__UVDL||(window.claude&&window.claude.use?await window.claude.use('downloads').catch(()=>null):null)||window.__DLSHIM));if(!dl)return;
   try{await dl.save({filename:'1161 Incident and hazard register '+isoD(new Date())+'.xlsx',data:new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});msg={t:'Register saved.'};render()}catch(e){}
 }
@@ -11051,7 +11062,7 @@ if(window.APP&&APP.role&&APP.role!=='loading')start(APP.role);
 const CFG={"apiKey": "AIzaSyALhXylLxs2U7V_aaKiwVniCDIVEApoAR8", "authDomain": "preston-deliveries.firebaseapp.com", "projectId": "preston-deliveries", "storageBucket": "preston-deliveries.firebasestorage.app", "messagingSenderId": "462643337234", "appId": "1:462643337234:web:9bd56c392abfa852fca0cb"};
 const OWNERS=['jozza721@gmail.com','jozza21@gmail.com'];
 /* Version: year month day hour minute (Queensland time), always bigger than the last one. 202610323700 was a typo for a day 32, so the next versions start from 1 Nov. */
-const VERSION='1202611140626';
+const VERSION='1202612072024';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
