@@ -3846,12 +3846,13 @@ function renderPk(){const box=$("pk");if(!box)return;
   <div class="pchips"><button type="button" class="pnav" data-svn="-1" aria-label="Earlier">\u2039</button><div class="pchs">${c}</div><button type="button" class="pnav" data-svn="1" aria-label="Later">\u203a</button></div>`}
 function svOpt(selEl,k,label){if(![...selEl.options].some(o=>o.value===k)){const o=document.createElement("option");o.value=k;o.textContent=label;selEl.appendChild(o)}selEl.value=k}
 setTimeout(()=>{const box=$("pk");if(!box)return;box.addEventListener("click",e=>{
-  const sv=e.target.closest("[data-sv]");if(sv){(sv.dataset.sv==="w"?$("tabW"):$("tabC")).click();renderPk();return}
+  const sv=e.target.closest("[data-sv]");if(sv){(sv.dataset.sv==="w"?$("tabW"):$("tabC")).click();if(sv.dataset.sv==="c"&&$("cycle").value!==sel.cycleStart){svOpt($("cycle"),sel.cycleStart,monthName(sel.cycleStart));$("cycle").dispatchEvent(new Event("change"))}renderPk();return}
   const w=e.target.closest("[data-svw]");if(w){$("week").value=w.dataset.svw;$("week").dispatchEvent(new Event("change"));renderPk();return}
-  const c=e.target.closest("[data-svc]");if(c){svOpt($("cycle"),c.dataset.svc,monthName(c.dataset.svc));$("cycle").dispatchEvent(new Event("change"));renderPk();return}
+  /* week and month always show the same month, so the week sheets you add go into the month you picked */
+  const both=k=>{svOpt($("cycle"),k,monthName(k));$("cycle").dispatchEvent(new Event("change"));if(sel.cycleStart!==k){svOpt($("wmonth"),k,monthName(k));$("wmonth").dispatchEvent(new Event("change"))}};
+  const c=e.target.closest("[data-svc]");if(c){both(c.dataset.svc);renderPk();return}
   const n=e.target.closest("[data-svn]");if(n){const isW=$("tabW").getAttribute("aria-selected")==="true",d=+n.dataset.svn;
-    if(isW){const k=toISO(addDays(fromISO(sel.cycleStart),28*d));if(k>NOW_CYCLE)return;svOpt($("wmonth"),k,monthName(k));$("wmonth").dispatchEvent(new Event("change"))}
-    else{const k=toISO(addDays(fromISO($("cycle").value||NOW_CYCLE),28*d));if(k>NOW_CYCLE)return;svOpt($("cycle"),k,monthName(k));$("cycle").dispatchEvent(new Event("change"))}
+    const k=toISO(addDays(fromISO(isW?sel.cycleStart:($("cycle").value||NOW_CYCLE)),28*d));if(k>NOW_CYCLE)return;both(k);
     renderPk();return}});renderPk()},0);
 function renderWkSub(){setTimeout(renderPk,0);const box=$("wkSub");if(!box)return;
   box.innerHTML=[1,2,3,4].map(n=>{const st=addDays(fromISO(sel.cycleStart),(n-1)*7);const has=saved.some(x=>x.id===docIdFor(sel.cycleStart,n));return `<button type="button" data-w="${n}" aria-pressed="${n===sel.week}" class="${has?"has":""}"><b>Week ${n}</b><small>${st.getDate()} ${st.toLocaleDateString("en-AU",{month:"short"})}</small></button>`}).join("")}
@@ -11062,7 +11063,7 @@ if(window.APP&&APP.role&&APP.role!=='loading')start(APP.role);
 const CFG={"apiKey": "AIzaSyALhXylLxs2U7V_aaKiwVniCDIVEApoAR8", "authDomain": "preston-deliveries.firebaseapp.com", "projectId": "preston-deliveries", "storageBucket": "preston-deliveries.firebasestorage.app", "messagingSenderId": "462643337234", "appId": "1:462643337234:web:9bd56c392abfa852fca0cb"};
 const OWNERS=['jozza721@gmail.com','jozza21@gmail.com'];
 /* Version: year month day hour minute (Queensland time), always bigger than the last one. 202610323700 was a typo for a day 32, so the next versions start from 1 Nov. */
-const VERSION='1202612072024';
+const VERSION='1202612111333';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
