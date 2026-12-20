@@ -11064,7 +11064,7 @@ if(window.APP&&APP.role&&APP.role!=='loading')start(APP.role);
 const CFG={"apiKey": "AIzaSyALhXylLxs2U7V_aaKiwVniCDIVEApoAR8", "authDomain": "preston-deliveries.firebaseapp.com", "projectId": "preston-deliveries", "storageBucket": "preston-deliveries.firebasestorage.app", "messagingSenderId": "462643337234", "appId": "1:462643337234:web:9bd56c392abfa852fca0cb"};
 const OWNERS=['jozza721@gmail.com','jozza21@gmail.com'];
 /* Version: year month day hour minute (Queensland time), always bigger than the last one. 202610323700 was a typo for a day 32, so the next versions start from 1 Nov. */
-const VERSION='1202612201842';
+const VERSION='1202612201903';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
@@ -13284,6 +13284,66 @@ html body.rd-drvv #sh-menu [data-nav] .bdg{position:absolute!important;top:10px!
 #rd-home .rd-vus{padding:2px 0 10px!important}
 #rd-home .rd-vu{height:54px!important}
 #rd-home .rd-vu b{font-size:16px!important}
+/* ===== Timesheets (phone admin): view only, search, redesigned filter ===== */
+#rd-ts{display:none}
+@media (max-width:899.98px){
+ html body.rd-adm #rd-ts{display:flex!important;flex-direction:column!important;gap:10px!important;padding:14px 16px 0!important;box-sizing:border-box!important}
+ html body.rd-adm.rd-tsp #rd-ts{display:none!important}
+ html body.rd-adm #mod-timesheets :is(.tsx>.head,.ts-hook,.tstabs,.hint,.srchbar>input,.pvh .daysel,.pvh .dlb,.cu-per){display:none!important}
+ html body.rd-adm #mod-timesheets .tsx{padding:10px 16px 110px!important;display:flex!important;flex-direction:column!important;gap:10px!important;box-sizing:border-box!important}
+ html body.rd-adm #mod-timesheets .tsx>*{margin:0!important}
+ /* clock in check card */
+ html body.rd-adm #mod-timesheets .ckk{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex!important;flex-direction:column!important;gap:10px!important}
+ html body.rd-adm #mod-timesheets .ckh{display:none!important}
+ html body.rd-adm #mod-timesheets .fold-bar{all:unset!important;box-sizing:border-box!important;cursor:pointer!important;order:0!important;display:flex!important;align-items:center!important;gap:10px!important;height:52px!important;padding:0 16px!important;border-radius:16px!important;background:var(--sh-surface)!important;border:1px solid var(--sh-line)!important;color:var(--sh-ink)!important;font-size:16px!important}
+ html body.rd-adm #mod-timesheets .fold-bar b{flex:1!important;font-weight:800!important}
+ html body.rd-adm #mod-timesheets .fold-bar[aria-expanded=true]{background:var(--rd-navy)!important;border-color:var(--rd-navy)!important;color:#fff!important}
+ html body.rd-adm #mod-timesheets .fold-bar[aria-expanded=true] *{color:#fff!important}
+ html body.rd-adm #mod-timesheets .ckg{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ html body.rd-adm #mod-timesheets .ckc{border-radius:18px!important;background:var(--sh-surface)!important;border:1px solid var(--sh-line)!important;padding:0!important;margin:0!important}
+ html body.rd-adm #mod-timesheets .ckc summary{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:2px!important;padding:14px!important;cursor:pointer!important;list-style:none!important;min-height:96px!important;box-sizing:border-box!important}
+ html body.rd-adm #mod-timesheets .ckc summary h3{order:2!important;margin:0!important;font-size:14px!important;font-weight:700!important;color:var(--sh-muted)!important}
+ html body.rd-adm #mod-timesheets .ckc summary .nn{order:1!important;font-size:32px!important;font-weight:800!important;line-height:1.1!important}
+ html body.rd-adm #mod-timesheets .ckc summary .np{display:none!important}
+ html body.rd-adm #mod-timesheets .ckc.in .nn{color:var(--rd-ok)!important}
+ html body.rd-adm #mod-timesheets .ckc.bad .nn{color:#D93025!important}
+ html body.rd-adm #mod-timesheets .ckc.warn .nn{color:var(--rd-warn)!important}
+ html body.rd-adm #mod-timesheets .ckc[open]{border-color:var(--rd-navy)!important;box-shadow:inset 0 0 0 1px var(--rd-navy)!important}
+ html body.rd-adm #mod-timesheets .ckpn{grid-column:1/-1!important;border-radius:18px!important;background:var(--sh-surface)!important;border:1px solid var(--sh-line)!important;padding:12px 14px!important}
+ html body.rd-adm #mod-timesheets .ckt{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
+ /* tiles (both views) */
+ html body.rd-adm #mod-timesheets .tiles{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+ html body.rd-adm #mod-timesheets .tile{border-radius:18px!important;background:var(--sh-surface)!important;border:1px solid var(--sh-line)!important;padding:12px!important;display:flex!important;flex-direction:column!important;gap:2px!important;text-align:left!important;min-height:auto!important}
+ html body.rd-adm #mod-timesheets .tile span{order:2!important;font-size:13px!important;font-weight:700!important;color:var(--sh-muted)!important}
+ html body.rd-adm #mod-timesheets .tile b{order:1!important;font-size:22px!important;font-weight:800!important;line-height:1.15!important}
+ /* person view */
+ html body.rd-adm #mod-timesheets .srchbar{display:block!important;background:none!important;border:0!important;padding:0!important}
+ html body.rd-adm #mod-timesheets [data-ts=pclear]{all:unset!important;box-sizing:border-box!important;cursor:pointer!important;display:inline-flex!important;align-items:center!important;height:44px!important;font-size:16px!important;font-weight:800!important;color:var(--rd-on)!important}
+ html body.rd-adm #mod-timesheets [data-ts=pclear]::before{content:"‹  "!important;white-space:pre!important;font-size:22px!important}
+ html body.rd-adm #mod-timesheets .pv{display:flex!important;flex-direction:column!important;gap:10px!important;background:none!important;border:0!important;padding:0!important}
+ html body.rd-adm #mod-timesheets .pv>*{margin:0!important}
+ html body.rd-adm #mod-timesheets .pvh{display:block!important;background:none!important;border:0!important;padding:0!important}
+ html body.rd-adm #mod-timesheets .pvh h2{margin:0!important;font-size:24px!important;font-weight:800!important}
+ html body.rd-adm #mod-timesheets .pvh .sub{font-size:14px!important;color:var(--sh-muted)!important;font-weight:600!important}
+ html body.rd-adm #mod-timesheets .rd-per{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+ html body.rd-adm #mod-timesheets .rd-per button{all:unset!important;box-sizing:border-box!important;cursor:pointer!important;height:44px!important;border-radius:12px!important;border:1px solid var(--sh-line)!important;background:var(--sh-surface)!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:14px!important;font-weight:800!important;color:var(--sh-ink)!important;text-align:center!important}
+ html body.rd-adm #mod-timesheets .rd-per button[aria-pressed=true]{background:var(--rd-navy)!important;border-color:var(--rd-navy)!important;color:#fff!important}
+ html body.rd-adm #mod-timesheets .pv .empty{border-radius:18px!important;background:var(--sh-surface)!important;border:1px solid var(--sh-line)!important;padding:22px 14px!important;text-align:center!important;color:var(--sh-muted)!important;font-weight:600!important}
+ html body.rd-adm #mod-timesheets .pv :is(input,select,textarea){pointer-events:none!important;border-color:transparent!important;background:transparent!important}
+ html body.rd-adm #mod-timesheets .pv :is([data-ts*=del],[data-ts=add],[data-ts=addtop]){display:none!important}
+}
+#rd-ts .rd-search{display:flex!important;align-items:center!important;gap:10px!important;height:50px!important;border-radius:14px!important;background:var(--sh-surface)!important;border:1px solid var(--sh-line)!important;padding:0 14px!important;color:var(--sh-muted)!important;box-sizing:border-box!important}
+#rd-ts .rd-search>svg{width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;flex:none!important}
+#rd-ts .rd-search input{all:unset!important;display:block!important;flex:1!important;min-width:0!important;font-size:16px!important;color:var(--sh-ink)!important}
+#rd-ts .rd-dcard{all:unset!important;box-sizing:border-box!important;cursor:pointer!important;display:flex!important;align-items:center!important;gap:12px!important;min-height:64px!important;padding:10px 14px!important;border-radius:16px!important;background:var(--sh-surface)!important;border:1px solid var(--sh-line)!important;color:var(--sh-ink)!important}
+#rd-ts .rd-dcard>svg{width:18px!important;height:18px!important;fill:none!important;stroke:var(--sh-muted)!important;stroke-width:2!important;flex:none!important}
+#rd-ts .rd-av{width:38px!important;height:38px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;font-weight:800!important;flex:none!important;background:color-mix(in srgb,var(--pc) 20%,transparent)!important;color:var(--pc)!important}
+#rd-ts .rd-nt{flex:1!important;min-width:0!important;display:flex!important;flex-direction:column!important}
+#rd-ts .rd-nt b{font-size:16px!important;font-weight:800!important}
+#rd-ts .rd-nt span{font-size:13px!important;color:var(--sh-muted)!important}
+#rd-ts .rd-nt i{font-style:normal!important;font-weight:800!important}
+#rd-ts .rd-none{padding:14px 6px!important;text-align:center!important;color:var(--sh-muted)!important;font-weight:600!important;margin:0!important}
+@media (max-width:899.98px){html body.rd-adm.rd-onts #sh-ph :is([data-ts=addtop],[aria-label*="Add"],[title*="Add"],.ix-add){display:none!important}}
 /* Leave calendar: today and this week */
 html body #mod-leave .cal .day.rd-wk{box-shadow:inset 0 0 0 2px var(--rd-navy)!important}
 html body #mod-leave .cal .day.rd-td{background:var(--rd-navy)!important;color:#fff!important;box-shadow:none!important}
@@ -13513,7 +13573,7 @@ html body #mod-leave .cal .day.rd-td *{color:#fff!important}
   var cards=[['papers','Papers due',c.papers,'warn'],['notin','Not clocked in',c.notin,'warn'],['off','Off today',c.off,'']];
   var rows=L.filter(function(p){if(q&&(name(p)+' '+grp(p)+' '+(p.no||'')+' '+(p.runs||[]).join(' ')).toLowerCase().indexOf(q)<0)return false;if(!st.f)return true;var s=status(p);if(st.f==='notin')return isDriver(p)&&!offToday(p)&&!clockOf(p._id);if(st.f==='papers'){var pd=papers(p);return isDriver(p)&&pd!=null&&pd<=30}return s.k===st.f});
   return '<section class="rd-cnts">'+cards.map(function(x){return '<button type="button" class="rd-cnt '+x[3]+(st.f===x[0]?' on':'')+'" data-df="'+x[0]+'"><b>'+x[2]+'</b><span>'+x[1]+'</span></button>'}).join('')+'</section>'+
-   '<div class="rd-search">'+I.search+'<input type="search" id="rd_dq" placeholder="Find a driver" aria-label="Find a driver" value="'+esc(st.q)+'"></div>'+
+   '<div class="rd-search">'+I.search+'<input type="text" inputmode="search" id="rd_dq" placeholder="Find a driver" aria-label="Find a driver" value="'+esc(st.q)+'"></div>'+
    (rows.length?rows.map(function(p){var s=status(p),g=grp(p);return '<button type="button" class="rd-dcard" data-dp="'+esc(p._id)+'"><span class="rd-av" style="--pc:'+color(p)+'">'+esc(name(p).charAt(0))+'</span><span class="rd-nt"><b>'+esc(name(p))+'</b><span><i style="color:'+color(p)+'">'+esc(g)+'</i>'+(p.no?' · '+esc(p.no):'')+'</span></span><span class="rd-st '+s.c+'">'+esc(s.t)+'</span>'+I.chev+'</button>'}).join(''):'<p class="rd-none">'+(L.length?'No drivers match.':'Loading drivers…')+'</p>');
  }
  function personHTML(p){
@@ -13554,7 +13614,32 @@ html body #mod-leave .cal .day.rd-td *{color:#fff!important}
  });
  document.addEventListener('click',function(e){if(!document.body.classList.contains('rd-staffedit'))return;var b=e.target.closest&&e.target.closest('#mod-staff button');if(b&&/^\s*‹/.test(b.textContent)){setTimeout(function(){document.body.classList.remove('rd-staffedit');render();window.scrollTo(0,0)},60)}},true);
  document.addEventListener('input',function(e){if(e.target&&e.target.id==='rd_dq'){st.q=e.target.value;render()}});
- var tm;function tick(){clearTimeout(tm);tm=setTimeout(function(){if(!admin())return;var sec='';try{sec=String(APP.section||'')}catch(e){}document.body.classList.toggle('rd-onstaff',sec==='staff');if(sec!=='staff'){document.body.classList.remove('rd-staffedit')}if(sec==='staff'){start();render()}},150)}
+ /* ---- Timesheets (phone admin): driver search and redesigned filters ---- */
+ var tsq='';
+ function tsRender(){
+  var m=document.getElementById('mod-timesheets'),root=document.getElementById('ts_root');if(!m||!root)return;
+  var r=document.getElementById('rd-ts');if(!r||r.parentNode!==m){r=document.createElement('div');r.id='rd-ts';m.insertBefore(r,root)}
+  var person=!!root.querySelector('.pv');document.body.classList.toggle('rd-tsp',person);
+  var html='';
+  if(!person){var q=tsq.trim().toLowerCase(),L=q?list().filter(function(p){return (name(p)+' '+(p.no||'')+' '+grp(p)).toLowerCase().indexOf(q)>=0}).slice(0,8):[];
+   html='<div class="rd-search">'+I.search+'<input type="text" inputmode="search" id="rd_tsq" placeholder="Find a driver" aria-label="Find a driver" value="'+esc(tsq)+'"></div>'+
+    (q?(L.length?L.map(function(p){return '<button type="button" class="rd-dcard" data-tsp="'+esc(p._id)+'"><span class="rd-av" style="--pc:'+color(p)+'">'+esc(name(p).charAt(0))+'</span><span class="rd-nt"><b>'+esc(name(p))+'</b><span><i style="color:'+color(p)+'">'+esc(grp(p))+'</i>'+(p.no?' · '+esc(p.no):'')+'</span></span>'+I.chev+'</button>'}).join(''):'<p class="rd-none">No driver matches that.</p>'):'');}
+  if(r.__h!==html){var foc=document.activeElement&&document.activeElement.id==='rd_tsq',pos=foc?document.activeElement.selectionStart:0;r.__h=html;r.innerHTML=html;if(foc){var i=document.getElementById('rd_tsq');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}}}
+  /* person view: period chips in place of the dropdown, entries view only */
+  var sel=root.querySelector('#ts_per'),pvh=root.querySelector('.pvh');
+  if(sel&&pvh){var c=root.querySelector('.rd-per');var cur=sel.value;
+   var P=[['today','Today'],['week','This week'],['lastweek','Last week'],['month','This month'],['fy','Financial year']];
+   var ch=P.map(function(x){return '<button type="button" data-tsper="'+x[0]+'" aria-pressed="'+(x[0]===cur)+'">'+x[1]+'</button>'}).join('');
+   if(!c){c=document.createElement('div');c.className='rd-per';pvh.parentNode.insertBefore(c,pvh.nextSibling)}if(c.__h!==ch){c.__h=ch;c.innerHTML=ch}
+   [].slice.call(root.querySelectorAll('.pv input,.pv select:not(#ts_per),.pv textarea')).forEach(function(x){if(!x.readOnly){x.readOnly=true;x.tabIndex=-1}})}
+ }
+ document.addEventListener('input',function(e){if(e.target&&e.target.id==='rd_tsq'){tsq=e.target.value;tsRender()}});
+ document.addEventListener('click',function(e){var t=e.target.closest('#rd-ts [data-tsp],#mod-timesheets [data-tsper],#mod-timesheets [data-ts="pclear"]');if(!t)return;
+  if(t.dataset.tsp){var m=document.getElementById('mod-timesheets'),b=document.createElement('button');b.type='button';b.setAttribute('data-ts','pick');b.setAttribute('data-v',t.dataset.tsp);b.hidden=true;m.appendChild(b);b.click();b.remove();tsq='';setTimeout(tsRender,60);window.scrollTo(0,0);return}
+  if(t.dataset.tsper){var s=document.getElementById('ts_per');if(s){s.value=t.dataset.tsper;s.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(tsRender,60)}return}
+  if(t.dataset.ts==='pclear'){setTimeout(tsRender,80)}
+ });
+ var tm;function tick(){clearTimeout(tm);tm=setTimeout(function(){if(!admin())return;var sec='';try{sec=String(APP.section||'')}catch(e){}document.body.classList.toggle('rd-onstaff',sec==='staff');if(sec!=='staff'){document.body.classList.remove('rd-staffedit')}if(sec==='staff'){start();render()}if(sec==='timesheets'&&window.innerWidth<900){start();tsRender()}},150)}
  function boot(){tick();new MutationObserver(tick).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
