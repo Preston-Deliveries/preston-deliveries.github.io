@@ -11064,7 +11064,7 @@ if(window.APP&&APP.role&&APP.role!=='loading')start(APP.role);
 const CFG={"apiKey": "AIzaSyALhXylLxs2U7V_aaKiwVniCDIVEApoAR8", "authDomain": "preston-deliveries.firebaseapp.com", "projectId": "preston-deliveries", "storageBucket": "preston-deliveries.firebasestorage.app", "messagingSenderId": "462643337234", "appId": "1:462643337234:web:9bd56c392abfa852fca0cb"};
 const OWNERS=['jozza721@gmail.com','jozza21@gmail.com'];
 /* Version: year month day hour minute (Queensland time), always bigger than the last one. 202610323700 was a typo for a day 32, so the next versions start from 1 Nov. */
-const VERSION='1202612201825';
+const VERSION='1202612201842';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
@@ -13243,6 +13243,47 @@ html body.rd-drvv #sh-menu [data-nav] .tx{display:block!important}
 html body.rd-drvv #sh-menu [data-nav] .tx b{font-size:18px!important;font-weight:800!important;line-height:1.2!important;color:var(--sh-ink)!important}
 html body.rd-drvv #sh-menu [data-nav] .tx small,html body.rd-drvv #sh-menu [data-nav] .chev{display:none!important}
 html body.rd-drvv #sh-menu [data-nav] .bdg{position:absolute!important;top:10px!important;right:10px!important;margin:0!important}
+/* ===== Home v3 (one screen): taller title bar, search under the shift card, yesterday's results ===== */
+@media (max-width:899.98px){
+ html body.rd-adm .sh-mtop,html body.rd-adm header#sh-ph{padding-top:14px!important;padding-bottom:14px!important;min-height:66px!important;box-sizing:border-box!important}
+ html body.rd-adm #sh-home{display:flex!important;flex-direction:column!important;gap:10px!important;padding:12px 16px 100px!important;box-sizing:border-box!important}
+ html body.rd-adm #sh-home>#rd-home#rd-home{display:contents!important}
+ html body.rd-adm #rd-home .rd-hc{order:1!important}
+ html body.rd-adm #sh-home>.dh-cards:has(.ah-find):not(#rd-home){order:2!important;margin:0!important;padding:0!important}
+ html body.rd-adm #sh-home .ah-find{margin:0!important}
+ html body.rd-adm #rd-home .rd-res{order:3!important}
+ html body.rd-adm #rd-home .rd-tiles{order:4!important}
+ html body.rd-adm #rd-home .rd-ma{order:5!important}
+ html body.rd-adm.rd-onts #sh-tabs{display:none!important}
+}
+#rd-home .rd-hc{padding:12px 16px!important;border-radius:18px!important}
+#rd-home .rd-hc span{font-size:13px!important}
+#rd-home .rd-hc b{font-size:21px!important}
+#rd-home .rd-res{all:unset!important;box-sizing:border-box!important;cursor:pointer!important;display:flex!important;align-items:center!important;gap:14px!important;background:var(--sh-surface)!important;border:1px solid var(--sh-line)!important;border-radius:18px!important;padding:12px 14px!important;color:var(--sh-ink)!important}
+#rd-home .rd-rs{display:flex!important;flex-direction:column!important;align-items:center!important;min-width:92px!important;padding-right:14px!important;border-right:1px solid var(--sh-line)!important}
+#rd-home .rd-rs span{font-size:12px!important;font-weight:700!important;color:var(--sh-muted)!important;white-space:nowrap!important}
+#rd-home .rd-rs b{font-size:30px!important;font-weight:800!important;line-height:1.1!important}
+#rd-home .rd-rs b.ok{color:var(--rd-ok)!important}
+#rd-home .rd-rs b.bad{color:#D93025!important}
+#rd-home .rd-rs em{font-style:normal!important;font-size:11px!important;font-weight:800!important;color:var(--sh-muted)!important;text-transform:uppercase!important;letter-spacing:.04em!important;white-space:nowrap!important}
+#rd-home .rd-rg{flex:1!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 10px!important}
+#rd-home .rd-rg div{display:flex!important;flex-direction:column!important}
+#rd-home .rd-rg b{font-size:17px!important;font-weight:800!important;line-height:1.2!important}
+#rd-home .rd-rg span{font-size:12px!important;font-weight:700!important;color:var(--sh-muted)!important}
+#rd-home .rd-rn{flex:1!important;margin:0!important;font-size:15px!important;font-weight:600!important;color:var(--sh-muted)!important}
+#rd-home .rd-tiles{gap:10px!important}
+#rd-home .rd-t{min-height:100px!important;padding:12px 14px!important;border-radius:18px!important;gap:2px!important}
+#rd-home .rd-t .rd-bi{width:34px!important;height:34px!important;border-radius:10px!important;margin-bottom:4px!important}
+#rd-home .rd-t .rd-bi svg{width:20px!important;height:20px!important}
+#rd-home .rd-t b{font-size:28px!important}
+#rd-home .rd-t span:last-child{font-size:14px!important}
+#rd-home .rd-t strong{font-size:16px!important;font-weight:800!important;line-height:1.25!important;color:var(--sh-ink)!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;margin-top:2px!important}
+#rd-home .rd-t .rd-pill{top:12px!important;right:12px!important}
+#rd-home .rd-ma{padding:4px 12px!important}
+#rd-home .rd-ma h2{margin:8px 0 4px!important;font-size:12px!important}
+#rd-home .rd-vus{padding:2px 0 10px!important}
+#rd-home .rd-vu{height:54px!important}
+#rd-home .rd-vu b{font-size:16px!important}
 /* Leave calendar: today and this week */
 html body #mod-leave .cal .day.rd-wk{box-shadow:inset 0 0 0 2px var(--rd-navy)!important}
 html body #mod-leave .cal .day.rd-td{background:var(--rd-navy)!important;color:#fff!important;box-shadow:none!important}
@@ -13250,7 +13291,7 @@ html body #mod-leave .cal .day.rd-td *{color:#fff!important}
 /* Home: search bar back at the top */
 @media (max-width:899.98px){
  html body.rd-adm #sh-home{display:flex!important;flex-direction:column!important}
- html body.rd-adm #sh-home>.dh-cards:has(.ah-find):not(#rd-home){display:block!important;order:-1!important}
+ html body.rd-adm #sh-home>.dh-cards:has(.ah-find):not(#rd-home){display:block!important}
  html body.rd-adm #sh-home>.dh-cards:has(.ah-find)>*:not(.ah-find){display:none!important}
  html body.rd-adm #sh-home .ah-find{margin:14px 0 0!important}
  html body.rd-adm #rd-home .rd-t .rd-pill{position:absolute!important;top:14px!important;right:14px!important;font-size:12px!important;font-weight:800!important;background:var(--rd-org)!important;color:#fff!important;border-radius:999px!important;padding:3px 9px!important}
@@ -13311,16 +13352,39 @@ html body #mod-leave .cal .day.rd-td *{color:#fff!important}
   var needs=document.querySelectorAll('.dh-todo .dh-do').length;
   return {on:on,tot:tot,notin:Math.max(tot-on,0),needs:needs,leave:badge('leave'),enq:badge('enquiries')};
  }
+ var HD={leave:{},days:{}},hdOn=false;
+ function hdStart(){if(hdOn)return;hdOn=true;var go=function(db){if(!db){hdOn=false;return}var Dd=function(d){return window.__D?window.__D(d):d.data()};
+   var live=function(q,k){try{q.onSnapshot(function(sn){var m={};sn.docs.forEach(function(d){var v=Dd(d);if(v)m[d.id]=v});HD[k]=m;soon()},function(){})}catch(e){}};
+   var from=new Date(Date.now()+10*3600e3-12*864e5).toISOString().slice(0,10);
+   live(db.collection('leave'),'leave');live(db.collection('days').where('date','>=',from),'days')};
+  try{(window.__getDb?window.__getDb():Promise.resolve(null)).then(go,function(){hdOn=false})}catch(e){hdOn=false}}
+ function offNames(){var t=qldIso(),L=[];Object.keys(HD.leave).forEach(function(k){var v=HD.leave[k];if(!v||!v.name)return;var on=Array.isArray(v.days)?v.days.indexOf(t)>=0:(v.from<=t&&t<=(v.to||v.from));if(on)L.push(String(v.name).trim())});return L.sort()}
+ function short(n){var p=n.split(/\s+/);return p[0]+(p[1]?' '+p[1].charAt(0):'')}
+ function lastDay(){var t=qldIso(),best=null;Object.keys(HD.days).forEach(function(k){var v=HD.days[k];var d=v&&(v.date||k);if(d&&d<t&&Array.isArray(v.rows)&&v.rows.length&&(!best||d>best.date))best={date:d,rows:v.rows}});return best}
+ function totals(rows){var n=function(x){return x==null||x===''||isNaN(+x)?null:+x},fr=function(x){x=n(x);if(x==null)return null;return x>1.0001?x/100:x};
+  var pc=0,etaW=0,etaP=0,nc=0,ncP=0,cpW=0,cpP=0,enq=0;rows.forEach(function(r){var p=n(r.pc)||0;pc+=p;var e=fr(r.eta);if(e!=null&&p){etaW+=e*p;etaP+=p}var c=n(r.nc);if(c!=null&&p){nc+=c;ncP+=p}else{var cp=fr(r.cp);if(cp!=null&&p){cpW+=cp*p;cpP+=p}}enq+=(n(r.enq)||0)+(n(r.enqP)||0)});
+  var sc=null;try{var P=window.SCORE&&SCORE.period(rows);sc=P?P.score:null}catch(e){}
+  var scan=ncP?Math.max(0,1-nc/ncP):(cpP?cpW/cpP:null);
+  return {score:sc,pc:pc,eta:etaP?etaW/etaP:null,scan:scan,enq:enq}}
+ function pct(v){return v==null?'–':(Math.round(v*1000)/10).toFixed(1).replace(/\.0$/,'')+'%'}
+ function dShort(iso){try{return new Date(iso+'T00:00:00Z').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}catch(e){return iso}}
  function renderHome(){
-  var h=q('#sh-home');if(!h)return;var r=q('#rd-home',h);
+  var h=q('#sh-home');if(!h)return;hdStart();var r=q('#rd-home',h);
   if(!r){r=document.createElement('div');r.id='rd-home';h.prepend(r)}
-  var d=homeData(),pu=q('#sh-home .pu-strip[data-st="off"]');
-  var dn=+(qldIso().slice(8,10));var tiles=[['needs','alert','Needs you',d.needs,'org',0],['clock','clock','Not clocked in',d.notin,'warn',0],['cal','cal','Calendar',dn,'',d.leave],['ts','task','Timesheets',d.on,'',0]];
-  var key=JSON.stringify([d,!!pu,['6','8','9'].map(muDone),dayLabel()]);if(r.dataset.k===key)return;r.dataset.k=key;
+  var d=homeData(),off=offNames(),ld=lastDay(),tt=ld?totals(ld.rows):null;
+  var key=JSON.stringify([d,off,ld&&ld.date,tt,['6','8','9'].map(muDone),dayLabel()]);if(r.dataset.k===key)return;r.dataset.k=key;
+  var offTxt=off.length?off.slice(0,2).map(short).join(', ')+(off.length>2?' +'+(off.length-2):''):'Nobody off';
+  var good=tt&&tt.score!=null&&tt.score>=96;
   r.innerHTML='<section class="rd-hc"><span>'+esc(dayLabel())+'</span><b>'+(d.tot?d.on+' of '+d.tot+' on shift':'Nobody rostered yet')+'</b></section>'+
-   (pu?'<button type="button" class="rd-warn" data-rd="pu">Notifications are off<em>Turn on</em></button>':'')+
-   '<section class="rd-tiles">'+tiles.map(function(t){return '<button type="button" class="rd-t '+t[4]+'" data-rd="'+t[0]+'">'+(t[5]?'<em class="rd-pill">'+t[5]+' waiting</em>':'')+'<span class="rd-bi">'+J[t[1]]+'</span><b>'+t[3]+'</b><span>'+t[2]+'</span></button>'}).join('')+'</section>'+
-   '<section class="rd-card"><h2>Morning alerts</h2><div class="rd-vus">'+[['6','6:00','Belt'],['8','8:00','Trucks'],['9','9:30','On sorter']].map(function(u){var dn=muDone(u[0]);return '<button type="button" class="rd-vu'+(dn?' done':'')+'" data-mu="'+u[0]+'">'+(dn?J.check:'')+'<b>'+u[1]+'</b><span>'+u[2]+'</span></button>'}).join('')+'</div></section>';
+   '<button type="button" class="rd-res" data-rd="res"><div class="rd-rs"><span>'+(ld?esc(dShort(ld.date)):'Yesterday')+'</span><b class="'+(tt&&tt.score!=null?(good?'ok':'bad'):'')+'">'+(tt&&tt.score!=null?(window.SCORE?SCORE.fmt(tt.score):Math.round(tt.score)):'–')+'</b><em>Contract score</em></div>'+
+    (tt?'<div class="rd-rg"><div><b>'+tt.pc.toLocaleString('en-AU')+'</b><span>Parcels</span></div><div><b>'+pct(tt.eta)+'</b><span>2 hr ETA</span></div><div><b>'+pct(tt.scan)+'</b><span>Scan</span></div><div><b>'+tt.enq+'</b><span>Enquiries</span></div></div>':'<p class="rd-rn">No results loaded yet</p>')+'</button>'+
+   '<section class="rd-tiles">'+
+    '<button type="button" class="rd-t org" data-rd="needs"><span class="rd-bi">'+J.alert+'</span><b>'+d.needs+'</b><span>Needs you</span></button>'+
+    '<button type="button" class="rd-t warn" data-rd="clock"><span class="rd-bi">'+J.clock+'</span><b>'+d.notin+'</b><span>Not clocked in</span></button>'+
+    '<button type="button" class="rd-t rd-cal" data-rd="cal">'+(d.leave?'<em class="rd-pill">'+d.leave+' waiting</em>':'')+'<span class="rd-bi">'+J.cal+'</span><strong>'+esc(offTxt)+'</strong><span>Calendar · off today</span></button>'+
+    '<button type="button" class="rd-t" data-rd="ts"><span class="rd-bi">'+J.task+'</span><b>'+d.on+'</b><span>Timesheets</span></button>'+
+   '</section>'+
+   '<section class="rd-card rd-ma"><h2>Morning alerts</h2><div class="rd-vus">'+[['6','6:00','Belt'],['8','8:00','Trucks'],['9','9:30','On sorter']].map(function(u){var dn=muDone(u[0]);return '<button type="button" class="rd-vu'+(dn?' done':'')+'" data-mu="'+u[0]+'">'+(dn?J.check:'')+'<b>'+u[1]+'</b><span>'+u[2]+'</span></button>'}).join('')+'</div></section>';
  }
  function needsPage(){
   var p=q('#rd-needs');if(!p){p=document.createElement('div');p.id='rd-needs';p.hidden=true;document.body.appendChild(p);
@@ -13352,6 +13416,7 @@ html body #mod-leave .cal .day.rd-td *{color:#fff!important}
  function titles(){
   var mt=q('.sh-mtop');if(mt&&!q('.rd-ttl',mt)){var t=document.createElement('b');t.className='rd-ttl';t.textContent='Home';var br=q('.sh-brand',mt);if(br&&br.nextSibling)mt.insertBefore(t,br.nextSibling);else mt.appendChild(t)}
   var ttl=q('#sh-ph .ttl');if(!ttl)return;var c=current(),sec='';try{sec=String(APP.section||'')}catch(e){}
+  document.body.classList.toggle('rd-onts',sec==='timesheets');var h1=q('h1',ttl);if(h1&&sec==='timesheets'&&h1.textContent!=='Timesheets')h1.textContent='Timesheets';
   var top=(c!=='menu'||sec==='menu'),want=top?'logo':'back',l=q('.rd-lead',ttl);
   if(l&&l.dataset.k===want)return;if(l)l.remove();
   l=document.createElement('span');l.className='rd-lead';l.dataset.k=want;
@@ -13364,8 +13429,8 @@ html body #mod-leave .cal .day.rd-td *{color:#fff!important}
   if(t.matches('.rd-back')){goPage(lastTop||'menu');return}
   if(t.matches('.rd-mic')){var mic=q('#ah_mic');if(mic)mic.click();return}
   if(t.dataset.go){goPage(t.dataset.go);return}
-  if(t.dataset.mu){muSet(t.dataset.mu);var u=qa('alert');if(u)u.click();soon();return}
-  var k=t.dataset.rd;if(k==='needs')needsPage();else if(k==='clock'||k==='ts')goPage('timesheets');else if(k==='cal')goPage('leave');
+  if(t.dataset.mu){muSet(t.dataset.mu);if(window.openPushSend)window.openPushSend('alert');else{var u=qa('alert');if(u)u.click()}soon();return}
+  var k=t.dataset.rd;if(k==='needs')needsPage();else if(k==='clock'||k==='ts')goPage('timesheets');else if(k==='cal')goPage('leave');else if(k==='res')goPage('results');
   else if(k==='pu'){var b=q('#sh-home .pu-strip [data-pu="on"]');if(b)b.click()}
  });
  document.addEventListener('input',function(e){var r=e.target.closest('#rd-menu');if(r)filterMenu(r)});
