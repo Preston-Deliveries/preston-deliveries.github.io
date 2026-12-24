@@ -40,6 +40,9 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
+  /* The new app being tested at /new/ looks after itself */
+  if (url.origin === location.origin && url.pathname.startsWith('/new/')) return;
+
   /* The app page itself: opens instantly from the copy saved on this phone, while the newest version
      downloads in the background. If it changed, the open app is told and refreshes itself (not while typing). */
   if (req.mode === 'navigate' && url.origin === location.origin) {
