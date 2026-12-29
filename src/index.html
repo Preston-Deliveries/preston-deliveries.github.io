@@ -2,7 +2,15 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>@layer pdsfirst;</style><script id="prof-js">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>@layer pdsfirst;</style><script id="door-js">(function(){if(/[?&]stay\b/.test(location.search))return;var S='pds2_back',last=0,on=0;
+function go(){try{var n=+(sessionStorage.getItem(S)||0);if(Date.now()-n<20000)return false;sessionStorage.setItem(S,String(Date.now()))}catch(e){}location.replace('../');return true}
+function was(){try{return localStorage.getItem('pds2_drv')==='1'}catch(e){return false}}
+function busy(){var a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
+if(was()&&go())return;
+function look(){var F=window.firebase,u;try{u=F.auth().currentUser}catch(e){return}if(!u||Date.now()-last<60000)return;last=Date.now();var D=F.firestore();
+D.doc('access/'+String(u.email||'').toLowerCase()).get({source:'server'}).then(function(a){a=a.exists?a.data():null;if(!a||a.role==='admin'||a.off===true||+a.app2!==1)return;return Promise.race([D.waitForPendingWrites(),new Promise(function(ok){setTimeout(ok,5000)})]).then(function(){if(!busy())go();else last=0})}).catch(function(){last=0})}
+var t=0,w=setInterval(function(){if(++t>240)return clearInterval(w);try{if(!window.firebase||!firebase.apps||!firebase.apps.length||!firebase.auth||!firebase.firestore)return}catch(e){return}clearInterval(w);on=1;firebase.auth().onAuthStateChanged(function(u){if(u)look()})},250);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;if(was()&&!busy()&&go())return;if(on)look()})})()</script><script id="prof-js">
 /* Speed check (off unless switched on for testing): times every timer and frame task so slow parts can be found */
 (function(){try{if(localStorage.getItem('pds-prof')!=='1')return}catch(e){return}
  const S=window.__prof=new Map();const rec=(fn,d)=>{if(d<8)return;const k=String(fn).replace(/\s+/g,' ').slice(0,140);const v=S.get(k)||[0,0,0];v[0]+=d;v[1]++;v[2]=Math.max(v[2],d);S.set(k,v)};
@@ -11063,7 +11071,7 @@ if(window.APP&&APP.role&&APP.role!=='loading')start(APP.role);
 const CFG={"apiKey": "AIzaSyALhXylLxs2U7V_aaKiwVniCDIVEApoAR8", "authDomain": "preston-deliveries.firebaseapp.com", "projectId": "preston-deliveries", "storageBucket": "preston-deliveries.firebasestorage.app", "messagingSenderId": "462643337234", "appId": "1:462643337234:web:9bd56c392abfa852fca0cb"};
 const OWNERS=['jozza721@gmail.com','jozza21@gmail.com'];
 /* Version: year month day hour minute (Queensland time), always bigger than the last one. 202610323700 was a typo for a day 32, so the next versions start from 1 Nov. */
-const VERSION='1202612201916';
+const VERSION='1202612300916';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
