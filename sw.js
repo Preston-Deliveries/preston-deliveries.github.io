@@ -13,6 +13,8 @@ self.addEventListener('fetch', (e) => {
       return { get, old: kinds.length ? old : null, any: old }; })();
     e.waitUntil(job.then((j) => j.get).catch(() => {}));
     e.respondWith(job.then(async (j) => { try { return await (j.old ? wait(j.get, 9000) : j.get); } catch (x) { return j.old || j.any || Response.error(); } })); return; }
+  // a theme (themes/<id>/...): fetched when somebody chooses it, then kept, so it opens at once and with no signal. The ? at the end changes with the file, and the older copy goes
+  if (f && f.startsWith('themes/') && !/\.(mp3|mp4|html)$/.test(f)) { e.respondWith((async () => { const c = await caches.open(C), h = await c.match(r); if (h) return h; const n = await fetch(r); if (n.ok) { try { await c.put(r, n.clone()); for (const k of await c.keys()) { const v = new URL(k.url); const w = (x) => (x.pathname.match(/\/themes\/(scene-\w+)\//) || [])[1]; if ((v.pathname === u.pathname && v.search !== u.search) || (w(u) && w(v) && w(u) !== w(v))) await c.delete(k); } } catch (x) {} } return n; })()); return; }
   if (here && (f === null || f.includes('/'))) return;
   const app = here && /^app-[\w-]+\.json$/.test(f);
   if (app || KEEP.some((k) => k.test(r.url)) || (here && !u.search && /^[\w.-]+\.(png|webmanifest)$/.test(f))) e.respondWith((async () => { const c = await caches.open(C), h = await c.match(r); if (h) return h; const n = await fetch(r); if (n.ok || n.type === 'opaque') { c.put(r, n.clone()); } return n; })());
