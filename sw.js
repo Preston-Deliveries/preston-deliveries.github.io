@@ -1,5 +1,5 @@
 /* The Contract 1161 app, kept on the phone so it opens with poor or no signal. It looks after its own page and files only, never the old app at old/. Nobody's details are in here: they are read after sign in. */
-const C = 'pds-app2-1', OWN = ['./', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'], B = new URL('./', self.location).pathname;
+const C = 'pds-app2-1', OWN = ['./', 'icon-192.png', 'icon-512.png'], B = new URL('./', self.location).pathname;
 const KEEP = [/^https:\/\/www\.gstatic\.com\/firebasejs\//, /^https:\/\/cdnjs\.cloudflare\.com\//, /^https:\/\/cdn\.jsdelivr\.net\/npm\//, /^https:\/\/fonts\.(googleapis|gstatic)\.com\//];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => Promise.all(OWN.map((u) => c.add(new Request(u, { cache: 'no-cache' })).catch(() => {})))).then(() => self.skipWaiting())); });
 /* tidy up: older copies of this app, and the page the old app saved for this address */
@@ -19,7 +19,7 @@ self.addEventListener('fetch', (e) => {
   if (here && f && r.destination === 'image' && /^themes\/scene[\w-]*\/pic\/[\w.-]+\.webp$/.test(f)) { const c9 = caches.open('pds-pics-1'), net = () => fetch(r, { cache: 'no-cache' }).then(async (n) => { if (n.ok) await (await c9).put(r, n.clone()); return n; }), got = c9.then((c) => c.match(r)); e.respondWith(got.then((h) => h || net()).catch(() => fetch(r))); e.waitUntil(got.then((h) => (h ? net() : 0)).catch(() => {})); return; }
   if (here && (f === null || f.includes('/'))) return;
   const app = here && /^app-[\w-]+\.json$/.test(f);
-  if (app || KEEP.some((k) => k.test(r.url)) || (here && !u.search && /^[\w.-]+\.(png|webmanifest)$/.test(f))) e.respondWith((async () => { const c = await caches.open(C), h = await c.match(r); if (h) return h; const n = await fetch(r); if (n.ok || n.type === 'opaque') { c.put(r, n.clone()); } return n; })());
+  if (app || KEEP.some((k) => k.test(r.url)) || (here && !u.search && /^[\w.-]+\.png$/.test(f))) e.respondWith((async () => { const c = await caches.open(C), h = await c.match(r); if (h) return h; const n = await fetch(r); if (n.ok || n.type === 'opaque') { c.put(r, n.clone()); } return n; })());
 });
 /* Phone notifications set up in the old app still show, and open the app when tapped */
 self.addEventListener('push', (e) => { let j = {}; try { j = e.data ? e.data.json() : {}; } catch (x) { try { j = { data: { body: e.data.text() } }; } catch (y) {} } const d = j.data || j.notification || j;
