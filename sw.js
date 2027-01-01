@@ -7,9 +7,9 @@ self.addEventListener('activate', (e) => { e.waitUntil((async () => { for (const
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url); if (r.method !== 'GET') return; const here = u.origin === location.origin, f = here && u.pathname.startsWith(B) ? u.pathname.slice(B.length) : null;
   // a new page is only kept when its app file is here too. If the signal is too bad for that, the copy on the phone opens, and the new one comes in behind it for next time
-  if (r.mode === 'navigate') { if (f !== '' && f !== 'index.html') return; const wait = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]), ver = async (p) => (p ? ((await p.clone().text()).match(/PDSV="([^"]+)"/) || [])[1] || '' : ''), APP = /\/app-(phone|desk)-(.+)\.json$/;
-    const job = (async () => { const c = await caches.open(C), old = await c.match('./'), v0 = await ver(old), kinds = []; for (const k of await c.keys()) { const m = k.url.match(APP); if (!m) continue; if (m[2] === v0) kinds.push(m[1]); else await c.delete(k); }
-      const page = fetch(r, { cache: 'no-cache' }), get = (async () => { const n = await wait(page, 6000); if (!n.ok) { if (old) throw new Error('page ' + n.status); return n; } const v = await ver(n); let kept = true; if (v !== v0) for (const k of kinds) { const u = new URL('app-' + k + '-' + v + '.json', self.location).href, q = await fetch(u); if (!q.ok) throw new Error('app file ' + q.status); try { await c.put(u, q); } catch (x) { kept = false; } } if (kept) await c.put('./', n.clone()); return n; })();
+  if (r.mode === 'navigate') { if (f !== '' && f !== 'index.html') return; const wait = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]), ver = async (p) => (p ? ((await p.clone().text()).match(/PDSV="([^"]+)"/) || [])[1] || '' : ''), APP = /\/app-(phone|desk)-(.+)\.js$/;
+    const job = (async () => { const c = await caches.open(C), old = await c.match('./'), v0 = await ver(old), kinds = []; for (const k of await c.keys()) { const m = k.url.match(APP); if (!m) { if (/\/app-[\w-]+\.json$/.test(k.url)) await c.delete(k); continue; } if (m[2] === v0) kinds.push(m[1]); else await c.delete(k); }
+      const page = fetch(r, { cache: 'no-cache' }), get = (async () => { const n = await wait(page, 6000); if (!n.ok) { if (old) throw new Error('page ' + n.status); return n; } const v = await ver(n); let kept = true; if (v !== v0) for (const k of kinds) { const u = new URL('app-' + k + '-' + v + '.js', self.location).href, q = await fetch(u); if (!q.ok) throw new Error('app file ' + q.status); try { await c.put(u, q); } catch (x) { kept = false; } } if (kept) await c.put('./', n.clone()); return n; })();
       return { get, page, old: kinds.length ? old : null, any: old }; })();
     e.waitUntil(job.then((j) => j.get).catch(() => {}));
     e.respondWith(job.then(async (j) => { try { if (j.old) await wait(j.page, 1200); /* no word from the site in 1.2 seconds: the copy on the phone opens now (30 Dec 9:35pm: speed) */ return await (j.old ? wait(j.get, 9000) : j.get); } catch (x) { return j.old || j.any || Response.error(); } })); return; }
@@ -18,7 +18,7 @@ self.addEventListener('fetch', (e) => {
   // the picture of the theme: from the phone at once (the opening starts with it), and looked at again behind it
   if (here && f && r.destination === 'image' && /^themes\/scene[\w-]*\/pic\/[\w.-]+\.webp$/.test(f)) { const c9 = caches.open('pds-pics-1'), net = () => fetch(r, { cache: 'no-cache' }).then(async (n) => { if (n.ok) await (await c9).put(r, n.clone()); return n; }), got = c9.then((c) => c.match(r)); e.respondWith(got.then((h) => h || net()).catch(() => fetch(r))); e.waitUntil(got.then((h) => (h ? net() : 0)).catch(() => {})); return; }
   if (here && (f === null || f.includes('/'))) return;
-  const app = here && /^app-[\w-]+\.json$/.test(f);
+  const app = here && /^app-[\w-]+\.js$/.test(f);
   if (app || KEEP.some((k) => k.test(r.url)) || (here && !u.search && /^[\w.-]+\.png$/.test(f))) e.respondWith((async () => { const c = await caches.open(C), h = await c.match(r); if (h) return h; const n = await fetch(r); if (n.ok || n.type === 'opaque') { c.put(r, n.clone()); } return n; })());
 });
 /* Phone notifications set up in the old app still show, and open the app when tapped */
